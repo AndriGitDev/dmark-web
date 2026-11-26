@@ -29,7 +29,7 @@ npm run test:browser
 
 The GitHub verification workflow runs those commands and retains browser screenshots. The browser suite checks empty/scored workspaces, form errors, summaries, guided setup, SPF generation, the privacy card and both languages with axe-core. It also exercises keyboard tabs, focus, mobile overflow, browser storage and blocked cookies.
 
-Local verification passes the production build, launch checks, unit tests, lint and Chromium browser suite, including axe checks, keyboard behavior, responsive layouts and browser workspace flows. The browser suite uses mocked DNS responses and verifies that no account routes are called. These checks do not verify the deployed Lookup service or real DNS results and do not constitute a WCAG conformance certification.
+Local verification passes the production build, launch checks, unit tests, lint and Chromium browser suite, including axe checks, keyboard behavior, responsive layouts and browser workspace flows. The browser suite uses mocked DNS responses and verifies that no account routes are called. These checks do not verify the deployed Fetch service or real DNS results and do not constitute a WCAG conformance certification.
 
 ## After deployment
 

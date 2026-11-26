@@ -4,11 +4,11 @@ This document describes how the dmark web app checks a domain, what it stores, a
 
 ## Live scanner
 
-The browser sends a domain to the same-origin scan route. The route validates it, calls the fixed `https://lookup.kastro.is/api/lookup?q=...&scope=mail` endpoint of Kastro Lookup, validates the response, and returns only email-security evidence. The mail scope makes Lookup run DNS and mail-auth checks only, with no WHOIS, TLS, DNSSEC or GeoIP calls. The route does not forward cookies, credentials, user IP headers or unrelated infrastructure details, and stores nothing.
+The browser sends a domain to the same-origin scan route. The route validates it, calls the fixed `https://lookup.kastro.is/api/lookup?q=...&scope=mail` endpoint of [Fetch](https://fetch.garmur.is) (the service still answers on its original address), validates the response, and returns only email-security evidence. The mail scope makes Fetch run DNS and mail-auth checks only, with no WHOIS, TLS, DNSSEC or GeoIP calls. The route does not forward cookies, credentials, user IP headers or unrelated infrastructure details, and stores nothing.
 
 Checks typically complete in under two seconds. The upstream deadline is 45 seconds and the function budget is 60 seconds. Responses are not cached. Upstream failures and rate limits produce explicit errors with no simulated fallback.
 
-All dmark scans reach Lookup from the dmark server, so they share one Lookup rate-limit bucket. The mail scope allows 120 requests per minute per source. Set the optional `KASTRO_LOOKUP_TOKEN` environment variable to a value listed in Lookup's `LOOKUP_SERVICE_TOKENS` to give dmark its own bucket of 1,200 requests per minute. Do not forward caller-supplied IP headers to evade limits.
+All dmark scans reach Fetch from the dmark server, so they share one Fetch rate-limit bucket. The mail scope allows 120 requests per minute per source. Set the optional `KASTRO_LOOKUP_TOKEN` environment variable to a value listed in Fetch's `LOOKUP_SERVICE_TOKENS` to give dmark its own bucket of 1,200 requests per minute. Do not forward caller-supplied IP headers to evade limits.
 
 ### Supplementary DNS checks
 
@@ -59,7 +59,7 @@ Clearing the `dmark_workspace_v2` cookie and the `dmark:scores:v1` localStorage 
 
 ## Analytics
 
-The domain is sent to Kastro Lookup for the requested check, but it is not included in analytics events. Events carry only a status and a source from fixed allowlists. Analytics load only when the build-time settings listed in the README are valid. Policy and contact links lead to Kastro, the site operator.
+The domain is sent to Fetch for the requested check, but it is not included in analytics events. Events carry only a status and a source from fixed allowlists. Analytics load only when the build-time settings listed in the README are valid. Policy and contact links lead to Kastro, the site operator.
 
 ## On-demand SPF flattening
 
@@ -88,6 +88,6 @@ SPF semantics follow [RFC 7208](https://www.rfc-editor.org/rfc/rfc7208.html), se
 
 `npm run test:launch` verifies the production build output in both languages: social images, icons, structured content, sitemap, indexing directives and declared color contrast. Run it after `npm run build`.
 
-The browser suite includes axe-core checks for WCAG A and AA rules, keyboard behavior, invalid-input focus, responsive overflow, the privacy card, and the scan and SPF flows. It fails if the app ever calls an account route. Browser checks use mocked DNS responses, so passing them does not confirm the deployed Lookup service.
+The browser suite includes axe-core checks for WCAG A and AA rules, keyboard behavior, invalid-input focus, responsive overflow, the privacy card, and the scan and SPF flows. It fails if the app ever calls an account route. Browser checks use mocked DNS responses, so passing them does not confirm the deployed Fetch service.
 
 [LAUNCH_READINESS.md](LAUNCH_READINESS.md) records the launch, discovery and accessibility work in more detail.

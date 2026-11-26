@@ -14,6 +14,7 @@
   --lime: #f2b705;
   --green: #88c599;
   --red: #ff8178;
+  --garmur-accent: #ff4d00; /* Garmur brand accent (not final); the only place to change it */
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-archivo),system-ui,sans-serif; font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
@@ -541,11 +542,14 @@ a.app-button:hover { color: var(--paper); background: #ffc61a; border-color: #ff
   .app-topbar { position: static; }
 }
 
-/* Kastro: maker credit, never a banner */
-.kastro-note { margin-top: 28px; max-width: 70ch; color: var(--dim); font-size: 14px; line-height: 1.7; }
-.kastro-note a { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); text-decoration: underline; text-underline-offset: 4px; white-space: nowrap; }
-.footer-maker a, .guide-meta a { color: var(--muted); text-decoration: underline; text-underline-offset: 4px; }
-.kastro-note a:hover, .footer-maker a:hover, .guide-meta a:hover { color: var(--lime); }
-.sidebar-bottom a.made-by { margin-top: 6px; color: var(--muted); }
-.sidebar-bottom a.made-by:hover { color: var(--lime); }
+/* Publisher credit, never a banner */
+.publisher-note { margin-top: 28px; max-width: 70ch; color: var(--dim); font-size: 14px; line-height: 1.7; }
+.publisher-note a { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); text-decoration: underline; text-underline-offset: 4px; white-space: nowrap; }
+.publisher-note a:hover { color: var(--lime); }
+/* Drawn Garmur by-line from the brand pack: 13px high, bone ink via currentColor, never recoloured on hover. */
+.publisher-link { display: inline-flex; align-items: flex-end; vertical-align: baseline; color: var(--ink); text-decoration: none; }
+.publisher-link:hover { color: var(--ink); opacity: .8; }
+.publisher-byline { display: block; height: 13px; width: auto; flex-shrink: 0; }
+.sidebar-bottom a.made-by { margin-top: 10px; color: var(--ink); gap: 8px; align-items: center; }
+.sidebar-bottom a.made-by svg:not(.publisher-byline) { color: var(--muted); }
 .step-how li:only-child { list-style: none; margin-left: -20px; }

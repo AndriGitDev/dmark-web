@@ -2,7 +2,7 @@
   "Metadata": {
     "title": "dmark | Open-source email security",
     "description": "Open-source SPF, DKIM, DMARC and BIMI checks. Review public DNS findings and follow setup guidance. No account or email address required.",
-    "ogTitle": "dmark.is | Free email security by Kastro",
+    "ogTitle": "dmark.is | Free email security by Garmur",
     "ogDescription": "Open-source SPF, DKIM, DMARC and BIMI checks. Review public DNS findings and follow setup guidance. No account or email address required."
   },
   "Errors": {
@@ -21,7 +21,7 @@
     "eyebrow": "04 / Your domain workspace",
     "title": "Add your domains. Work through the setup.",
     "text": "Keep a free checklist for each domain and return to the live check whenever you change a record.",
-    "privacy": "Saved domains and checkmarks stay in this browser on this device. There are no accounts. A live check sends the selected domain to Kastro Lookup and queries public DNS.",
+    "privacy": "Saved domains and checkmarks stay in this browser on this device. There are no accounts. A live check sends the selected domain to Fetch and queries public DNS.",
     "manual": "The checkboxes record your progress. They do not certify that your domain is secure. BIMI is optional; complete it only if you want to publish a brand logo.",
     "domain": "Domain",
     "add": "Add domain",

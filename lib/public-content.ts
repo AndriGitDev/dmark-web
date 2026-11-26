@@ -1,4 +1,5 @@
-import { kastroOrganization, siteURL } from "./site";
+import { siteURL } from "./site";
+import { PUBLISHER, publisherOrganization } from "./publisher";
 export { siteURL };
 export const sourceURL = "https://github.com/AndriGitDev/dmark-web";
 export const backendSourceURL = "https://github.com/AndriGitDev/dmark-app";
@@ -19,9 +20,9 @@ export const publicContent = {
       { question: "What do SPF, DKIM, DMARC and BIMI do?", answer: "SPF publishes which servers may send mail for a domain. DKIM publishes a key used to verify signed messages; dmark checks the DNS key record, not message signatures. DMARC checks alignment with the From domain and publishes a policy and reporting destinations. BIMI publishes brand information that supported email providers may display, subject to their logo and certificate requirements." },
       { question: "Do I need an account?", answer: "No, and you cannot create one. dmark has no accounts by design. Your saved domains and DKIM selectors stay in a cookie in this browser, and the latest results are cached locally. Clearing the cookie removes them. dmark does not provide continuous monitoring." },
       { question: "Does dmark change my DNS or host SPF?", answer: "No. dmark reads public DNS and provides guidance. You make any changes through your DNS provider. The advanced SPF generator creates an on-demand snapshot of supported dependencies. It is not hosted SPF and does not automatically update when provider IP addresses change." },
-      { question: "What happens to my domain when I run a check?", answer: "The selected domain is sent to Kastro Lookup for its SPF and DMARC assessment, and public DNS is queried for DKIM and BIMI records. Your saved domains stay in a browser cookie, and check results are not saved on dmark’s servers. Domain names are excluded from dmark’s custom analytics events." },
+      { question: "What happens to my domain when I run a check?", answer: "The selected domain is sent to Fetch for its SPF and DMARC assessment, and public DNS is queried for DKIM and BIMI records. Your saved domains stay in a browser cookie, and check results are not saved on dmark’s servers. Domain names are excluded from dmark’s custom analytics events." },
       { question: "Why might a DKIM key not be found?", answer: "A domain can use a custom DKIM selector that common-selector discovery does not find. Enter the selector supplied by your email provider, or the s= value from a DKIM-Signature header, and recheck. An undiscovered key does not prove DKIM is missing. Verify real email from every sending service before increasing DMARC enforcement." },
-      { question: "Who makes dmark?", answer: "dmark is built and run by Kastro, an independent Icelandic technology company that works on websites, infrastructure and security. The tool is free and open source. Kastro also takes on client work; see kastro.is." },
+      { question: "Who makes dmark?", answer: `dmark is published by ${PUBLISHER.name}, ${PUBLISHER.descriptor.en}. The tool is free and open source.` },
     ],
   },
   is: {
@@ -40,9 +41,9 @@ export const publicContent = {
       { question: "Til hvers eru SPF, DKIM, DMARC og BIMI?", answer: "SPF tilgreinir hvaða netþjónar mega senda póst fyrir lén. DKIM birtir lykil til að sannreyna undirritaðan póst; dmark athugar DNS lykilfærsluna, ekki undirritun skilaboða. DMARC athugar samsvörun við lénið í From hausnum og birtir stefnu og skýrslumóttakendur. BIMI birtir upplýsingar um vörumerki sem studdar póstveitur geta sýnt, að uppfylltum kröfum þeirra um merki og vottorð." },
       { question: "Þarf ég að stofna aðgang?", answer: "Nei, og það er ekki hægt. dmark er viljandi án aðganga. Vistuð lén og DKIM selectors geymast í vafraköku í þessum vafra og nýjustu niðurstöður eru vistaðar staðbundið. Ef þú eyðir kökunni hverfa þau. dmark veitir ekki stöðuga vöktun." },
       { question: "Breytir dmark DNS færslunum mínum eða hýsir SPF?", answer: "Nei. dmark les opinberar DNS færslur og veitir leiðsögn. Þú gerir breytingar hjá DNS veitandanum þínum. Ítarlegi SPF valkosturinn býr til stöðumynd af studdum tilvísunum eftir þörfum. Þetta er ekki hýst SPF og færsla uppfærist ekki sjálfkrafa þegar IP svið veitenda breytast." },
-      { question: "Hvað verður um lénið mitt þegar ég athuga það?", answer: "Valið lén er sent til Kastro Lookup fyrir SPF og DMARC mat og opinberar DNS færslur eru sóttar fyrir DKIM og BIMI. Vistuð lén eru geymd í vafraköku og niðurstöður athugana eru ekki vistaðar á netþjónum dmark. Lénsheiti eru ekki send í sérsniðnum greiningarviðburðum dmark." },
+      { question: "Hvað verður um lénið mitt þegar ég athuga það?", answer: "Valið lén er sent til Fetch fyrir SPF og DMARC mat og opinberar DNS færslur eru sóttar fyrir DKIM og BIMI. Vistuð lén eru geymd í vafraköku og niðurstöður athugana eru ekki vistaðar á netþjónum dmark. Lénsheiti eru ekki send í sérsniðnum greiningarviðburðum dmark." },
       { question: "Af hverju finnst DKIM lykillinn ekki?", answer: "Lén getur notað sérsniðinn DKIM selector sem leit að algengum selectors finnur ekki. Sláðu inn selector frá póstveitandanum eða s= gildið úr DKIM-Signature haus og athugaðu aftur. Lykill sem finnst ekki sannar ekki að DKIM vanti. Staðfestu raunverulegan póst frá öllum sendiþjónustum áður en þú herðir DMARC framfylgd." },
-      { question: "Hver stendur á bak við dmark?", answer: "Kastro, sjálfstætt íslenskt tæknifyrirtæki sem vinnur að vefsíðum, innviðum og öryggismálum, smíðar og rekur dmark. Tólið er ókeypis og opinn hugbúnaður. Kastro tekur einnig að sér verkefni fyrir viðskiptavini; sjá kastro.is." },
+      { question: "Hver stendur á bak við dmark?", answer: `${PUBLISHER.name}, ${PUBLISHER.descriptor.is}, gefur út dmark. Tólið er ókeypis og opinn hugbúnaður.` },
     ],
   },
 } as const;
@@ -58,9 +59,9 @@ export function publicStructuredData(locale: string) {
   return {
     "@context": "https://schema.org",
     "@graph": [
-      kastroOrganization,
-      { "@type": "WebSite", "@id": `${siteURL}/#website`, name: "dmark", url: siteURL, inLanguage: ["is", "en"], publisher: { "@id": "https://kastro.is/#organization" } },
-      { "@type": "WebApplication", "@id": `${siteURL}/#app`, name: "dmark", url, description: content.intro, applicationCategory: "SecurityApplication", operatingSystem: "Web browser", inLanguage: ["is", "en"], isAccessibleForFree: true, codeRepository: [sourceURL, backendSourceURL], license: `${sourceURL}/blob/main/LICENSE`, publisher: { "@id": "https://kastro.is/#organization" } },
+      publisherOrganization,
+      { "@type": "WebSite", "@id": `${siteURL}/#website`, name: "dmark", url: siteURL, inLanguage: ["is", "en"], publisher: { "@id": publisherOrganization["@id"] } },
+      { "@type": "WebApplication", "@id": `${siteURL}/#app`, name: "dmark", url, description: content.intro, applicationCategory: "SecurityApplication", operatingSystem: "Web browser", inLanguage: ["is", "en"], isAccessibleForFree: true, codeRepository: [sourceURL, backendSourceURL], license: `${sourceURL}/blob/main/LICENSE`, publisher: { "@id": publisherOrganization["@id"] } },
       { "@type": "FAQPage", "@id": `${url}#about-dmark`, url, inLanguage: language, isPartOf: { "@id": `${siteURL}/#website` }, about: { "@id": `${siteURL}/#app` }, mainEntity: content.faqs.map(({ question, answer }) => ({ "@type": "Question", name: question, acceptedAnswer: { "@type": "Answer", text: answer } })) },
     ],
   };

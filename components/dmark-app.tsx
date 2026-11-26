@@ -46,7 +46,8 @@ import {
 import { presentScan } from "@/lib/scan-presentation";
 import { AuthenticationFindings } from "@/components/authentication-findings";
 import { trackPrivacyEvent } from "@/lib/privacy-events";
-import { kastroURL } from "@/lib/site";
+import { operatorURL } from "@/lib/publisher";
+import { PublisherByline } from "@/components/publisher-byline";
 
 type View = "overview" | "domain" | "guide";
 
@@ -357,16 +358,14 @@ export function DmarkApp({ reference }: { reference: ReactNode }) {
             {t("source_code")}
             <ExternalLink size={14} />
           </a>
-          <a
+          <PublisherByline
+            locale={locale}
             className="made-by"
-            href={kastroURL(locale)}
-            target="_blank"
-            rel="noopener"
+            newTab
             onClick={() => trackPrivacyEvent("cta_click", { source: "nav" })}
           >
-            {text("Made by Kastro", "Smíðað af Kastro")}
-            <ExternalLink size={14} />
-          </a>
+            <ExternalLink size={14} aria-hidden="true" />
+          </PublisherByline>
         </div>
       </aside>
       <div className="app-body">
@@ -678,17 +677,17 @@ export function DmarkApp({ reference }: { reference: ReactNode }) {
           {view === "overview" ? reference : null}
           <footer className="app-footer">
             <span className="footer-maker">
-              {text("dmark is a free tool from ", "dmark er ókeypis tól frá ")}
-              <a href={kastroURL(locale)} target="_blank" rel="noopener" onClick={() => trackPrivacyEvent("cta_click", { source: "footer" })}>Kastro</a>
+              {text("dmark is a free tool ", "dmark er ókeypis tól ")}
+              <PublisherByline locale={locale} newTab onClick={() => trackPrivacyEvent("cta_click", { source: "footer" })} />
             </span>
             <span>{t("checks_note")}</span>
             <nav aria-label={text("Policies and contact", "Skilmálar og samband")}>
               <a href={sourceURL} target="_blank" rel="noreferrer">{t("source_code")}</a>
               <a href={`${sourceURL}/blob/main/LICENSE`}>AGPL-3.0</a>
-              <a href={kastroURL(locale, "/privacy")}>{text("Privacy", "Persónuvernd")}</a>
-              <a href={kastroURL(locale, "/terms")}>{text("Terms", "Skilmálar")}</a>
-              <a href={kastroURL(locale, "/security")}>{text("Report a vulnerability", "Tilkynna öryggisveikleika")}</a>
-              <a href={kastroURL(locale, "/contact")}>{text("Contact", "Hafa samband")}</a>
+              <a href={operatorURL(locale, "/privacy")}>{text("Privacy", "Persónuvernd")}</a>
+              <a href={operatorURL(locale, "/terms")}>{text("Terms", "Skilmálar")}</a>
+              <a href={operatorURL(locale, "/security")}>{text("Report a vulnerability", "Tilkynna öryggisveikleika")}</a>
+              <a href={operatorURL(locale, "/contact")}>{text("Contact", "Hafa samband")}</a>
             </nav>
           </footer>
         </main>

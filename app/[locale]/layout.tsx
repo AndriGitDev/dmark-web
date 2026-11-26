@@ -4,6 +4,7 @@ import {notFound} from 'next/navigation';
 import type { Metadata, Viewport } from "next";
 import { contentForLocale } from "@/lib/public-content";
 import { siteURL } from "@/lib/site";
+import { PUBLISHER } from "@/lib/publisher";
 import localFont from "next/font/local";
 import { PrivacyAnalytics } from "@/components/privacy-analytics";
 import {routing} from "@/i18n/routing";
@@ -77,7 +78,7 @@ export async function generateMetadata({
     },
     robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
     applicationName: "dmark",
-    creator: "Kastro",
+    creator: PUBLISHER.name,
     category: "technology",
     referrer: "strict-origin-when-cross-origin",
     formatDetection: { telephone: false },

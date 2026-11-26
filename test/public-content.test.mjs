@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { loadTSModule } from './load-ts.mjs';
 const site = loadTSModule('lib/site.ts');
-const { contentForLocale, publicStructuredData } = loadTSModule('lib/public-content.ts', { './site': site });
+const publisher = loadTSModule('lib/publisher.ts', { './site': site });
+const { contentForLocale, publicStructuredData } = loadTSModule('lib/public-content.ts', { './site': site, './publisher': publisher });
 for (const locale of ['is', 'en']) {
   test(`${locale}: public schema uses the same FAQ answers as visible content and declares a free app honestly`, () => {
     const content = contentForLocale(locale);
@@ -27,4 +28,13 @@ for (const locale of ['is', 'en']) {
 }
 test('unrecognised content locales fall back to Icelandic', () => {
   assert.equal(contentForLocale('xx').title, contentForLocale('is').title);
+});
+test('structured data names the publisher defined in lib/publisher.ts', () => {
+  for (const locale of ['is', 'en']) {
+    const graph = publicStructuredData(locale)['@graph'];
+    const org = graph.find(node => node['@type'] === 'Organization');
+    assert.equal(org['@id'], publisher.PUBLISHER.organizationId);
+    assert.equal(org.name, publisher.PUBLISHER.name);
+    for (const node of graph.filter(n => n.publisher)) assert.equal(node.publisher['@id'], org['@id']);
+  }
 });

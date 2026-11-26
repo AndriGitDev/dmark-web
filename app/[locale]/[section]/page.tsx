@@ -4,7 +4,8 @@ import { setRequestLocale } from "next-intl/server";
 import { ArrowRight } from "lucide-react";
 import { CheckCta, GuideLayout } from "@/components/guide-layout";
 import { guideAlternates, guideIndexCopy, guidePath, guides, guideSection, toGuideLocale } from "@/lib/guides";
-import { kastroOrganization, siteURL } from "@/lib/site";
+import { siteURL } from "@/lib/site";
+import { publisherOrganization } from "@/lib/publisher";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -44,7 +45,7 @@ export default async function GuideIndex({ params }: Params) {
   const jsonld = {
     "@context": "https://schema.org",
     "@graph": [
-      kastroOrganization,
+      publisherOrganization,
       {
         "@type": "CollectionPage",
         "@id": `${siteURL}${guidePath(l)}#page`,
@@ -52,7 +53,7 @@ export default async function GuideIndex({ params }: Params) {
         description: copy.description,
         url: `${siteURL}${guidePath(l)}`,
         inLanguage: l,
-        publisher: { "@id": kastroOrganization["@id"] },
+        publisher: { "@id": publisherOrganization["@id"] },
         mainEntity: {
           "@type": "ItemList",
           itemListElement: list.map((g, i) => ({ "@type": "ListItem", position: i + 1, name: g.title, url: `${siteURL}${guidePath(l, g.id)}` })),
