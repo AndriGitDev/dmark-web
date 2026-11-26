@@ -10,7 +10,7 @@ import { PrivacyAnalytics } from "@/components/privacy-analytics";
 import {routing} from "@/i18n/routing";
 import "../globals.css";
 
-export const viewport: Viewport = { themeColor: "#0f0f0d", colorScheme: "dark", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#0a0a0a", colorScheme: "dark", width: "device-width", initialScale: 1 };
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({locale}));
@@ -82,10 +82,6 @@ export async function generateMetadata({
     category: "technology",
     referrer: "strict-origin-when-cross-origin",
     formatDetection: { telephone: false },
-    icons: {
-      icon: [{ url: "/icons/192/", sizes: "192x192", type: "image/png" }, { url: "/icons/512/", sizes: "512x512", type: "image/png" }],
-      apple: [{ url: "/icons/180/", sizes: "180x180", type: "image/png" }],
-    },
     manifest: "/manifest.webmanifest",
   };
 }

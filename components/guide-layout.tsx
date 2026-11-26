@@ -1,7 +1,5 @@
 import { sourceURL } from "@/lib/public-content";
 import type { ReactNode } from "react";
-import Image from "next/image";
-import kastroYellow from "@/public/brand/kastro/star-yellow.png";
 import { ArrowRight, ShieldCheck } from "lucide-react";
 import { guidePath, toGuideLocale } from "@/lib/guides";
 import { operatorURL } from "@/lib/publisher";
@@ -21,7 +19,6 @@ export function GuideLayout({ locale, alternateHref, children }: { locale: strin
       <a className="skip-link" href="#guide-content">{c.skip}</a>
       <header className="guide-header">
         <a className="guide-logo" href={`/${l}/`} aria-label="dmark">
-          <Image src={kastroYellow} alt="" aria-hidden="true" width={30} height={28} />
           <span>dmark<span>.</span></span>
         </a>
         <nav aria-label={c.guides}>

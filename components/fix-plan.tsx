@@ -205,19 +205,26 @@ export function FixPlan({ result, busy, onRecheck }: { result: ScanPayload; busy
         </aside>
       ) : null}
 
-      {/* Quiet publisher credit: never a banner. */}
+      {/* Quiet publisher credit: the one place a visitor may want a person rather than a checklist. Never a banner. */}
       <p className="publisher-note">
-        {t(
-          `dmark is free and published by ${PUBLISHER.name}, ${PUBLISHER.descriptor.en}.`,
-          "dmark er ókeypis tól frá Garmi, íslenskri starfsemi í sóknaröryggi og öryggisrannsóknum.",
-        )}{" "}
+        {plan.verdict !== "protected"
+          ? t(
+              "Would you rather hand this off? Garmur, which publishes dmark, sets up email authentication and reviews security and resilience for clients. Andri Pétur Hafþórsson does the work himself.",
+              "Viltu frekar fá aðstoð við þetta? Garmur, sem gefur út dmark, setur upp auðkenningu tölvupósts og tekur út öryggi og viðnámsþrótt fyrir viðskiptavini. Andri Pétur Hafþórsson vinnur verkið sjálfur.",
+            )
+          : t(
+              `dmark is free and published by ${PUBLISHER.name}, ${PUBLISHER.descriptor.en}.`,
+              "dmark er ókeypis tól frá Garmi, íslenskri starfsemi í sóknaröryggi og öryggisrannsóknum.",
+            )}{" "}
         <a
           href={PUBLISHER.url}
           target="_blank"
           rel="noopener"
           onClick={() => trackPrivacyEvent("cta_click", { source: "result_help" })}
         >
-          {t(`See what else ${PUBLISHER.name} makes`, "Sjá fleira frá Garmi")}
+          {plan.verdict !== "protected"
+            ? t(`See how ${PUBLISHER.name} can help`, "Skoða þjónustu Garms")
+            : t(`See what else ${PUBLISHER.name} makes`, "Sjá fleira frá Garmi")}
           <ExternalLink size={13} aria-hidden="true" />
         </a>
       </p>

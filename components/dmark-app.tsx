@@ -3,9 +3,6 @@
 import { contentForLocale, sourceURL } from "@/lib/public-content";
 
 import { FormEvent, ReactNode, useEffect, useRef, useState } from "react";
-import Image from "next/image";
-import kastroYellow from "@/public/brand/kastro/star-yellow.png";
-import kastroInk from "@/public/brand/kastro/star-ink.png";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/routing";
 import {
@@ -304,7 +301,6 @@ export function DmarkApp({ reference }: { reference: ReactNode }) {
           onClick={() => setView("overview")}
           aria-label="dmark"
         >
-          <KastroStar className="logo-star" />
           <span className="app-wordmark">
             <span>dmark<span>.</span></span>
             <span className="app-logo-tag">{text("Open source", "Opinn hugbúnaður")}</span>
@@ -424,7 +420,6 @@ export function DmarkApp({ reference }: { reference: ReactNode }) {
                   <h1 ref={heading} tabIndex={-1}>{t("hero_title")}</h1>
                   <p>{t("hero_text")}</p>
                 </div>
-                <KastroStar className="hero-star" />
               </div>
               <form onSubmit={add} className="app-add-form hero-form">
                 <label htmlFor="add-domain">{t("hero_label")}</label>
@@ -540,7 +535,6 @@ export function DmarkApp({ reference }: { reference: ReactNode }) {
                     <li>{t("privacy_point_lookup")}</li>
                   </ul>
                 </div>
-                <KastroStar className="privacy-star" variant="ink" />
               </section>
             </>
           ) : view === "domain" && current ? (
@@ -732,16 +726,4 @@ function verdictFromGrade(grade: string | undefined): Verdict {
   if (grade === "C") return "almost";
   if (grade === "F") return "exposed";
   return "unknown";
-}
-
-function KastroStar({ className, variant = "yellow" }: { className: string; variant?: "yellow" | "ink" }) {
-  return (
-    <Image
-      className={className}
-      src={variant === "ink" ? kastroInk : kastroYellow}
-      alt=""
-      aria-hidden="true"
-      sizes={className === "logo-star" ? "34px" : className === "hero-star" ? "210px" : "260px"}
-    />
-  );
 }

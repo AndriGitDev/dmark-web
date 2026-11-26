@@ -110,9 +110,13 @@ function luminance(hex) {
   return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
 }
 function contrast(a, b) { const values = [luminance(a), luminance(b)].sort((x,y) => y-x); return (values[0]+0.05)/(values[1]+0.05); }
-for (const [front, back] of [['ink','paper'], ['ink','dark'], ['muted','surface'], ['dim','paper'], ['dim','surface'], ['paper','lime'], ['green','paper'], ['red','paper']])
+colors.accent = css.match(/--garmur-accent:\s*(#[0-9a-f]{6})/i)[1];
+assert.match(css, /--accent: var\(--garmur-accent\)/, 'The brand accent must come from --garmur-accent');
+for (const [front, back] of [['ink','paper'], ['ink','dark'], ['ink','surface'], ['muted','surface'], ['dim','paper'], ['dim','surface'], ['paper','accent'], ['accent','paper'], ['accent','surface'], ['green','paper'], ['green','surface'], ['amber','paper'], ['amber','surface'], ['red','paper'], ['red','surface']])
   assert.ok(contrast(colors[front],colors[back]) >= 4.5, `Text contrast: ${front} on ${back}`);
 const border = css.match(/\.guided-selector input \{ border-color: (#[0-9a-f]{6});/i)[1];
 assert.ok(contrast(border, colors.surface) >= 3, 'Input boundary contrast');
-assert.ok(contrast(colors.lime, colors.paper) >= 3, 'Focus contrast');
+assert.ok(contrast(colors.accent, colors.paper) >= 3, 'Focus contrast');
+// Meaning colours must never be the brand accent.
+for (const state of ['green', 'amber', 'red']) assert.notEqual(colors[state].toLowerCase(), colors.accent.toLowerCase(), `${state} must differ from the accent`);
 console.log('Contrast checks passed for declared text, controls and focus colors.');
