@@ -59,7 +59,7 @@ Clearing the `dmark_workspace_v2` cookie and the `dmark:scores:v1` localStorage 
 
 ## Analytics
 
-The domain is sent to Fetch for the requested check, but it is not included in analytics events. Events carry only a status and a source from fixed allowlists. Analytics load only when the build-time settings listed in the README are valid. Policy and contact links lead to Kastro, the site operator.
+The domain is sent to Fetch for the requested check, but it is not included in analytics events. Events carry only a status and a source from fixed allowlists. Analytics load only when the build-time settings listed in the README are valid. Policy, terms and contact links lead to Garmur, the site operator.
 
 ## On-demand SPF flattening
 

@@ -25,12 +25,7 @@ export const publisherOrganization = {
   logo: `${siteURL}/brand/garmur/garmur-avatar-1024.png`,
 } as const;
 
-/**
- * Privacy, vulnerability-reporting and contact pages of the publisher (garmur.is, under /is
- * and /en only). Garmur publishes no terms page, so the terms link still goes to kastro.is.
- * LAUNCH BLOCKER: point terms at the publisher once it has that page.
- */
+/** Privacy, terms, vulnerability-reporting and contact pages of the publisher (garmur.is, under /is and /en only). */
 export function operatorURL(locale: string, path = "") {
-  const host = path === "/terms" ? "kastro.is" : "garmur.is";
-  return `https://${host}/${locale === "en" ? "en" : "is"}${path}`;
+  return `https://garmur.is/${locale === "en" ? "en" : "is"}${path}`;
 }

@@ -38,3 +38,10 @@ test('structured data names the publisher defined in lib/publisher.ts', () => {
     for (const node of graph.filter(n => n.publisher)) assert.equal(node.publisher['@id'], org['@id']);
   }
 });
+
+test('operator links, including terms, point at garmur.is', () => {
+  assert.equal(publisher.operatorURL('en', '/terms'), 'https://garmur.is/en/terms');
+  assert.equal(publisher.operatorURL('is', '/terms'), 'https://garmur.is/is/terms');
+  assert.equal(publisher.operatorURL('en', '/privacy'), 'https://garmur.is/en/privacy');
+  assert.equal(publisher.operatorURL('de', '/contact'), 'https://garmur.is/is/contact');
+});
