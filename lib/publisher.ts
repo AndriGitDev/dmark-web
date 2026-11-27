@@ -26,10 +26,11 @@ export const publisherOrganization = {
 } as const;
 
 /**
- * Privacy, terms, vulnerability-reporting and contact pages of the site operator.
- * They still live on kastro.is (under /is and /en only): Garmur has no published policies
- * or mailbox yet. LAUNCH BLOCKER: point these at the publisher once it has them.
+ * Privacy, vulnerability-reporting and contact pages of the publisher (garmur.is, under /is
+ * and /en only). Garmur publishes no terms page, so the terms link still goes to kastro.is.
+ * LAUNCH BLOCKER: point terms at the publisher once it has that page.
  */
 export function operatorURL(locale: string, path = "") {
-  return `https://kastro.is/${locale === "en" ? "en" : "is"}${path}`;
+  const host = path === "/terms" ? "kastro.is" : "garmur.is";
+  return `https://${host}/${locale === "en" ? "en" : "is"}${path}`;
 }
