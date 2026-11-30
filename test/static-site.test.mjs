@@ -114,3 +114,14 @@ test('route validates selectors before work and missing BIMI does not downgrade 
  const response=await r.POST(req('selector1'));const result=await response.json();
  assert.equal(response.status,200);assert.equal(result.audit.grade,'A');assert.equal(result.authentication.bimi.state,'missing');
 });
+
+test('sender-dependent SPF stays ungraded and explains the required context in both languages', () => {
+ const data = fixture();
+ data.emailSecurity.spf.chain = [{domain: '%{l}._spf.%{d}', record: null, requiresSender: true}];
+ const result = live.mapLookupResponse(data, 'example.com', 20);
+ assert.equal(result.assessment.incomplete, true);
+ assert.equal(result.audit.grade, '—');
+ const {presentScan} = loadTSModule('lib/scan-presentation.ts');
+ assert.match(presentScan(result, 'en').spf.headline, /sender details/);
+ assert.match(presentScan(result, 'is').spf.headline, /sendanda/);
+});
