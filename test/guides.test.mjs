@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { loadTSModule } from "./load-ts.mjs";
 
 const site = loadTSModule("lib/site.ts");
-const g = loadTSModule("lib/guides.ts", { "./site": site });
+const publisher = loadTSModule("lib/publisher.ts", { "./site": site });
+const g = loadTSModule("lib/guides.ts", { "./site": site, "./publisher": publisher });
 
 test("both languages publish the same guides with unique slugs and valid links", () => {
   const ids = (l) => g.guides[l].map((x) => x.id).sort();

@@ -2,7 +2,7 @@
   "Metadata": {
     "title": "dmark | Opinn hugbúnaður fyrir tölvupóstöryggi",
     "description": "Opinn hugbúnaður til að athuga SPF, DKIM, DMARC og BIMI. Skoðaðu DNS-niðurstöður og fáðu leiðsögn. Engin skráning eða netfang nauðsynleg.",
-    "ogTitle": "dmark.is | Ókeypis tölvupóstöryggi frá Kastro",
+    "ogTitle": "dmark.is | Ókeypis tölvupóstöryggi frá Garmi",
     "ogDescription": "Opinn hugbúnaður til að athuga SPF, DKIM, DMARC og BIMI. Skoðaðu DNS-niðurstöður og fáðu leiðsögn. Engin skráning eða netfang nauðsynleg."
   },
   "Errors": {
@@ -21,7 +21,7 @@
     "eyebrow": "04 / Lénin þín",
     "title": "Bættu við lénum og farðu yfir uppsetninguna.",
     "text": "Haltu ókeypis gátlista fyrir hvert lén og skoðaðu færslurnar aftur eftir breytingar.",
-    "privacy": "Vistuð lén og hök á gátlista geymast í þessum vafra á þessu tæki. Engir aðgangar eru til. Við skoðun er valið lén sent til Kastro Lookup og opinberar DNS-færslur sóttar.",
+    "privacy": "Vistuð lén og hök á gátlista geymast í þessum vafra á þessu tæki. Engir aðgangar eru til. Við skoðun er valið lén sent til Fetch og opinberar DNS-færslur sóttar.",
     "manual": "Hökin halda utan um þína yfirferð og staðfesta ekki að lénið sé öruggt. BIMI er valfrjálst og á aðeins við ef þú vilt birta lógó í póstforritum.",
     "domain": "Lén",
     "add": "Bæta við léni",

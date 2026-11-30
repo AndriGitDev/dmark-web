@@ -4,12 +4,13 @@ import {notFound} from 'next/navigation';
 import type { Metadata, Viewport } from "next";
 import { contentForLocale } from "@/lib/public-content";
 import { siteURL } from "@/lib/site";
+import { PUBLISHER } from "@/lib/publisher";
 import localFont from "next/font/local";
 import { PrivacyAnalytics } from "@/components/privacy-analytics";
 import {routing} from "@/i18n/routing";
 import "../globals.css";
 
-export const viewport: Viewport = { themeColor: "#0f0f0d", colorScheme: "dark", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#0a0a0a", colorScheme: "dark", width: "device-width", initialScale: 1 };
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({locale}));
@@ -77,14 +78,10 @@ export async function generateMetadata({
     },
     robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
     applicationName: "dmark",
-    creator: "Kastro",
+    creator: PUBLISHER.name,
     category: "technology",
     referrer: "strict-origin-when-cross-origin",
     formatDetection: { telephone: false },
-    icons: {
-      icon: [{ url: "/icons/192/", sizes: "192x192", type: "image/png" }, { url: "/icons/512/", sizes: "512x512", type: "image/png" }],
-      apple: [{ url: "/icons/180/", sizes: "180x180", type: "image/png" }],
-    },
     manifest: "/manifest.webmanifest",
   };
 }

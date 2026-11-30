@@ -26,7 +26,7 @@ export function presentScan(result: ScanPayload, locale: string) {
       : incomplete
       ? text("Ekki tókst að ljúka öllum DNS-uppflettingum. Heildareinkunn birtist þegar næg gögn liggja fyrir. Færslurnar sem fundust eru sýndar hér fyrir neðan.", "Some DNS lookups could not be completed. No overall grade is assigned until sufficient evidence is available. Observed records are shown below.")
       : text("Einkunnin lýsir SPF- og DMARC-stillingum þegar skoðunin fór fram. Hún staðfestir ekki afhendingu pósts, DKIM-undirritun eða samræmi sendanda.", "This grade describes SPF and DMARC configuration at the time of the check. It does not verify delivery, DKIM signatures or sender alignment."),
-    sourceLabel: text("Kastro Lookup · DNS-skoðun", "Kastro Lookup · DNS check"), checkedLabel,
+    sourceLabel: text("Fetch · DNS-skoðun", "Fetch · DNS check"), checkedLabel,
     durationLabel: typeof result.durationMs === "number" ? `${(result.durationMs / 1000).toLocaleString(is ? "is-IS" : "en-GB", {maximumFractionDigits: 1})} s` : text("Ekki skráð", "Not reported"),
     evidenceDetail: text("DNS-færslur geta breyst. Staðfestu niðurstöðurnar áður en þú breytir stillingum.", "DNS records can change. Verify these findings before changing configuration."),
     spf: {

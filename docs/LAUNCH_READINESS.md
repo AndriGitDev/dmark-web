@@ -2,7 +2,7 @@
 
 ## Implemented
 
-- The standalone design is implemented with the original Kastro yellow and ink star assets from the Kastro brand, preserving their proportions. Social images and square app icons use that same asset.
+- The design uses the Garmur palette (ink `#0A0A0A`, bone `#F4F2EE`, muted `#A39F97` and one accent from `--garmur-accent`). The accent marks actions and brand details only; protection states keep their own colours (green protected, amber partly protected, red not protected) and always carry a text label. The logo is the typeset "dmark." wordmark alone; the earlier Kastro star is gone. The favicon and square app icons are the wordmark's lowercase "d", converted from the Archivo glyph by `scripts/generate-icon.cjs`. Share images use the same palette.
 - Icelandic and English pages have descriptive titles, descriptions, trailing-slash canonicals, reciprocal language alternates, an Icelandic `x-default`, localized Open Graph metadata and 1200 × 630 share images, Twitter large-image cards and descriptive image alternatives.
 - The sitemap declares both public pages and their language alternates. Public pages remain indexable. API routes are excluded from crawling and send `X-Robots-Tag: noindex, nofollow, nosnippet`. Private domain state is browser data, not public pages or structured data.
 - Prerendered product explanations and seven FAQs cover the plain-language result and underlying five-check scoring model, authentication concepts, browser storage, DNS boundaries, SPF snapshot maintenance and DKIM-selector limitations and who makes dmark. The same content generates Organization, WebSite, WebApplication and FAQPage structured data. There are no invented reviews or ratings.
@@ -29,7 +29,7 @@ npm run test:browser
 
 The GitHub verification workflow runs those commands and retains browser screenshots. The browser suite checks empty/scored workspaces, form errors, summaries, guided setup, SPF generation, the privacy card and both languages with axe-core. It also exercises keyboard tabs, focus, mobile overflow, browser storage and blocked cookies.
 
-Local verification passes the production build, launch checks, unit tests, lint and Chromium browser suite, including axe checks, keyboard behavior, responsive layouts and browser workspace flows. The browser suite uses mocked DNS responses and verifies that no account routes are called. These checks do not verify the deployed Lookup service or real DNS results and do not constitute a WCAG conformance certification.
+Local verification passes the production build, launch checks, unit tests, lint and Chromium browser suite, including axe checks, keyboard behavior, responsive layouts and browser workspace flows. The browser suite uses mocked DNS responses and verifies that no account routes are called. These checks do not verify the deployed Fetch service or real DNS results and do not constitute a WCAG conformance certification.
 
 ## After deployment
 

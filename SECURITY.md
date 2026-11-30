@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-Report suspected vulnerabilities privately through [Kastro security](https://kastro.is/en/security), the reporting page of the site operator. The same contact is published at [`/.well-known/security.txt`](https://www.dmark.is/.well-known/security.txt).
+Report suspected vulnerabilities privately through [Garmur security](https://garmur.is/en/security), the publisher's reporting page, or by email to security@garmur.is. The same contact is published at [`/.well-known/security.txt`](https://www.dmark.is/.well-known/security.txt).
 
 Include:
 

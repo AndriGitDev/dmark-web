@@ -5,7 +5,7 @@ import { ArrowRight, Check, Copy, ExternalLink, Loader2, Mail, RefreshCw } from 
 import type { ScanPayload } from "@/lib/scan";
 import { buildMailPlan, itMessage, type SetupRecord, type SetupStep } from "@/lib/mail-setup";
 import { trackPrivacyEvent } from "@/lib/privacy-events";
-import { kastroURL } from "@/lib/site";
+import { PUBLISHER } from "@/lib/publisher";
 
 async function copyText(value: string) {
   try {
@@ -205,24 +205,26 @@ export function FixPlan({ result, busy, onRecheck }: { result: ScanPayload; busy
         </aside>
       ) : null}
 
-      {/* Quiet maker credit: the one place a visitor may want a person rather than a checklist. */}
-      <p className="kastro-note">
+      {/* Quiet publisher credit: the one place a visitor may want a person rather than a checklist. Never a banner. */}
+      <p className="publisher-note">
         {plan.verdict !== "protected"
           ? t(
-              "Would you rather hand this off? dmark is made by Kastro, which helps businesses in Iceland with IT and security.",
-              "Viltu frekar fá aðstoð við þetta? dmark er smíðað af Kastro, sem aðstoðar íslensk fyrirtæki við upplýsingatækni og öryggismál.",
+              "Would you rather hand this off? Garmur, which publishes dmark, sets up email authentication and reviews security and resilience for clients. Andri Pétur Hafþórsson does the work himself.",
+              "Viltu frekar fá aðstoð við þetta? Garmur, sem gefur út dmark, setur upp auðkenningu tölvupósts og tekur út öryggi og viðnámsþrótt fyrir viðskiptavini. Andri Pétur Hafþórsson vinnur verkið sjálfur.",
             )
           : t(
-              "dmark is free and made by Kastro, an independent Icelandic technology company.",
-              "dmark er ókeypis og smíðað af Kastro, sjálfstæðu íslensku tæknifyrirtæki.",
+              `dmark is free and published by ${PUBLISHER.name}, ${PUBLISHER.descriptor.en}.`,
+              "dmark er ókeypis tól frá Garmi, íslenskri starfsemi í sóknaröryggi og öryggisrannsóknum.",
             )}{" "}
         <a
-          href={kastroURL(locale, plan.verdict !== "protected" ? "/services/cybersecurity" : "")}
+          href={PUBLISHER.url}
           target="_blank"
           rel="noopener"
           onClick={() => trackPrivacyEvent("cta_click", { source: "result_help" })}
         >
-          {plan.verdict !== "protected" ? t("See how Kastro can help", "Skoða þjónustu Kastro") : t("See what else Kastro makes", "Sjá fleira frá Kastro")}
+          {plan.verdict !== "protected"
+            ? t(`See how ${PUBLISHER.name} can help`, "Skoða þjónustu Garms")
+            : t(`See what else ${PUBLISHER.name} makes`, "Sjá fleira frá Garmi")}
           <ExternalLink size={13} aria-hidden="true" />
         </a>
       </p>

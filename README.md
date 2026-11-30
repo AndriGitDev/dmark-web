@@ -7,7 +7,7 @@ dmark tells you in plain language whether someone can send email pretending to b
 
 **Try it at [dmark.is](https://www.dmark.is).**
 
-This repository is the web app. The [Go backend](https://github.com/AndriGitDev/dmark-app) holds additional email-authentication services. dmark is built and run by [Kastro](https://kastro.is/en).
+This repository is the web app. The [Go backend](https://github.com/AndriGitDev/dmark-app) holds additional email-authentication services. dmark is published by [Garmur](https://garmur.is), an Icelandic offensive security and research practice.
 
 ## What it does
 
@@ -38,7 +38,7 @@ npm ci
 npm run dev
 ```
 
-Open <http://localhost:3000/en/> or <http://localhost:3000/is/>. Live checks call the public Kastro Lookup service, so they need network access.
+Open <http://localhost:3000/en/> or <http://localhost:3000/is/>. Live checks call [Fetch](https://fetch.garmur.is), the public lookup tool, so they need network access.
 
 ## Scripts
 
@@ -51,7 +51,7 @@ Open <http://localhost:3000/en/> or <http://localhost:3000/is/>. Live checks cal
 | `npm run test:launch` | Check the build output: metadata, structured data, sitemap, robots, icons and color contrast. Run it after `npm run build`. |
 | `npm run test:browser` | Run the Playwright suite, including axe-core accessibility checks. Run `npx playwright install chromium` first. |
 
-The browser suite uses mocked DNS responses. Passing it does not confirm the deployed Lookup service or real DNS results.
+The browser suite uses mocked DNS responses. Passing it does not confirm the deployed Fetch service or real DNS results.
 
 ## Configuration
 
@@ -59,7 +59,7 @@ Every setting is optional. The app runs with none of them.
 
 | Variable | Purpose |
 | --- | --- |
-| `KASTRO_LOOKUP_TOKEN` | Gives this deployment its own Kastro Lookup rate-limit bucket. It must match a token configured on the Lookup service. |
+| `KASTRO_LOOKUP_TOKEN` | Gives this deployment its own Fetch rate-limit bucket. It must match a token configured on Fetch. |
 | `DMARK_ANALYTICS_PROVIDER` | `plausible`, `umami` or `posthog`. Analytics stay off unless this and the next two are valid. |
 | `DMARK_ANALYTICS_DOMAIN` | The site domain reported to the analytics provider. |
 | `DMARK_ANALYTICS_SCRIPT_URL` | HTTPS URL of the provider script. Only known provider paths are accepted. |
@@ -71,7 +71,7 @@ Never commit environment values to the repository.
 
 The app is built with Next.js, React, next-intl and Tailwind CSS. Pages under `/is/` and `/en/` are prerendered. Two Node.js route handlers do the live work:
 
-- `POST /api/scan/` validates the domain, asks Kastro Lookup for SPF and DMARC evidence, and resolves DKIM and BIMI records directly. It stores nothing.
+- `POST /api/scan/` validates the domain, asks Fetch for SPF and DMARC evidence, and resolves DKIM and BIMI records directly. It stores nothing.
 - `POST /api/spf/flatten/` resolves an SPF record and returns a flattened candidate with the source of every network.
 
 Static export is disabled because these routes need a server.

@@ -1,4 +1,5 @@
-import { kastroOrganization, lastReviewed, siteURL } from "./site";
+import { lastReviewed, siteURL } from "./site";
+import { publisherOrganization } from "./publisher";
 
 export type GuideLocale = "is" | "en";
 export type GuideId = "microsoft-365" | "google-workspace" | "no-email" | "dmarc" | "spf" | "dkim";
@@ -666,7 +667,7 @@ export function guideStructuredData(locale: string, guide: Guide) {
   const url = `${siteURL}${guidePath(l, guide.id)}`;
   const home = l === "en" ? "Home" : "Forsíða";
   const graph: Record<string, unknown>[] = [
-    kastroOrganization,
+    publisherOrganization,
     {
       "@type": "TechArticle",
       "@id": `${url}#article`,
@@ -677,8 +678,8 @@ export function guideStructuredData(locale: string, guide: Guide) {
       inLanguage: l,
       datePublished: lastReviewed,
       dateModified: lastReviewed,
-      author: { "@id": kastroOrganization["@id"] },
-      publisher: { "@id": kastroOrganization["@id"] },
+      author: { "@id": publisherOrganization["@id"] },
+      publisher: { "@id": publisherOrganization["@id"] },
       isPartOf: { "@id": `${siteURL}/#website` },
       about: guide.id === "microsoft-365" || guide.id === "google-workspace" ? ["SPF", "DKIM", "DMARC"] : guide.id.toUpperCase(),
       citation: guide.sources.map((s) => s.url),

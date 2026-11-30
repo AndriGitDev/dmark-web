@@ -26,7 +26,7 @@ The container listens on port 3000. Docker and Coolify probe `/api/healthz` ever
 
 All settings are optional and listed in the [README](README.md#configuration). Never copy production environment values into the repository.
 
-`KASTRO_LOOKUP_TOKEN` gives scans their own Kastro Lookup rate-limit bucket. It must match one of Lookup's `LOOKUP_SERVICE_TOKENS`. Generate it with `openssl rand -hex 32` and set it on both apps.
+`KASTRO_LOOKUP_TOKEN` gives scans their own [Fetch](https://fetch.garmur.is) rate-limit bucket. It must match one of Fetch's `LOOKUP_SERVICE_TOKENS`. Generate it with `openssl rand -hex 32` and set it on both apps.
 
 Page-view analytics are disabled in production.
 

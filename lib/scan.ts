@@ -167,7 +167,7 @@ export function buildScanEvidenceSummary(result: ScanPayload): ScanEvidenceSumma
   const demo = result.source === "demo";
 
   return {
-    sourceLabel: demo ? "Illustrative browser demo" : "Kastro Lookup · live DNS",
+    sourceLabel: demo ? "Illustrative browser demo" : "Fetch · live DNS",
     checkedLabel: formatCheckedAt(result.checkedAt),
     durationLabel: typeof result.durationMs === "number" ? `${result.durationMs}ms` : "Not reported",
     detail: demo
