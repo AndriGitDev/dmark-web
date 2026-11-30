@@ -21,6 +21,7 @@ export type ScanPayload = {
   audit?: AuditPayload;
   assessment?: {
     incomplete: boolean;
+    requiresSender?: boolean;
     spfState?: "red" | "yellow" | "green";
     dmarcState?: "red" | "yellow" | "green";
     pct: number;
