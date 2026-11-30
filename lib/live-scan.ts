@@ -69,12 +69,13 @@ export function mapLookupResponse(value: unknown, domain: string, durationMs: nu
   const warnings = strings(spf.warnings);
   if (!Array.isArray(spf.chain) || spf.chain.length > 100) throw new Error("Invalid SPF chain");
   const definitiveErrors = new Set(["no SPF record", "multiple SPF records"]);
+  const requiresSender = spf.chain.some(entry => object(entry).requiresSender === true);
   const chainIncomplete = spf.chain.some(entry => {
     const error = object(entry).error;
     return !!error && !definitiveErrors.has(String(error));
   });
   // Resolver failures, blocked include targets and loops are not proof that a domain fails SPF.
-  const incomplete = chainIncomplete || warnings.length > 0 || permErrors.some(e => !/^(PermError: SPF record requires|SPF include\/redirect loop:|Missing SPF include\/redirect record:|Multiple SPF records at)/.test(e));
+  const incomplete = requiresSender || chainIncomplete || warnings.length > 0 || permErrors.some(e => !/^(PermError: SPF record requires|SPF include\/redirect loop:|Missing SPF include\/redirect record:|Multiple SPF records at)/.test(e));
   const tags = dmarc.tags === null ? {} : object(dmarc.tags);
   const policy = tags.p === "reject" || tags.p === "quarantine" || tags.p === "none" ? tags.p : "unknown";
   const pct = tags.pct === undefined ? 100 : tags.pct;
@@ -93,7 +94,7 @@ export function mapLookupResponse(value: unknown, domain: string, durationMs: nu
     spoofable: !enforcing,
     mail: mapMailRouting(data.dns),
     assessment: {
-      incomplete, spfState, dmarcState, pct: pct as number,
+      incomplete, requiresSender, spfState, dmarcState, pct: pct as number,
       spfReason: record(spf.reason), dmarcReason: record(dmarc.reason),
       dkimState, dkimReason: record(dkim.reason),
       warnings: [...permErrors, ...warnings],

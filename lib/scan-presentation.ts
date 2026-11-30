@@ -21,7 +21,9 @@ export function presentScan(result: ScanPayload, locale: string) {
   return {
     status: incomplete ? text("Ólokið", "Incomplete") : result.status === "PASS" ? text("Stenst", "Pass") : result.status === "FAIL" ? text("Þarfnast úrbóta", "Needs attention") : text("Athugasemdir", "Warnings"),
     risk: riskLabels[risk] ?? riskLabels.unknown,
-    message: incomplete
+    message: a?.requiresSender
+      ? text("Hluti SPF-færslunnar fer eftir sendanda. Engin heildareinkunn er gefin við skoðun á léninu einu.", "Part of this SPF policy depends on the sender. A domain-only check cannot assign an overall grade.")
+      : incomplete
       ? text("Ekki tókst að ljúka öllum DNS-uppflettingum. Heildareinkunn birtist þegar næg gögn liggja fyrir. Færslurnar sem fundust eru sýndar hér fyrir neðan.", "Some DNS lookups could not be completed. No overall grade is assigned until sufficient evidence is available. Observed records are shown below.")
       : text("Einkunnin lýsir SPF- og DMARC-stillingum þegar skoðunin fór fram. Hún staðfestir ekki afhendingu pósts, DKIM-undirritun eða samræmi sendanda.", "This grade describes SPF and DMARC configuration at the time of the check. It does not verify delivery, DKIM signatures or sender alignment."),
     sourceLabel: text("Fetch · DNS-skoðun", "Fetch · DNS check"), checkedLabel,
@@ -29,12 +31,14 @@ export function presentScan(result: ScanPayload, locale: string) {
     evidenceDetail: text("DNS-færslur geta breyst. Staðfestu niðurstöðurnar áður en þú breytir stillingum.", "DNS records can change. Verify these findings before changing configuration."),
     spf: {
       tone: spfTone as "pass" | "fail" | "warning",
-      headline: incomplete ? text("SPF-skoðun er ólokið", "SPF assessment incomplete")
+      headline: a?.requiresSender ? text("SPF-skoðun þarf upplýsingar um sendanda", "SPF check needs sender details")
+        : incomplete ? text("SPF-skoðun er ólokið", "SPF assessment incomplete")
         : !result.spf.record ? text("Engin SPF-færsla fannst", "No SPF record found")
         : result.spf.lookups > 10 ? text("SPF fer yfir 10 uppflettinga hámarkið", "SPF exceeds the 10-lookup limit")
         : !result.spf.valid ? text("SPF-færslan þarfnast úrbóta", "SPF configuration needs attention")
         : text(`SPF notar ${result.spf.lookups} af 10 DNS-uppflettingum`, `SPF uses ${result.spf.lookups} of 10 DNS lookups`),
-      detail: incomplete ? text("Ekki náðist að staðfesta alla SPF-keðjuna. Þetta getur stafað af villu eða takmörkun í uppflettingu og sannar ekki að SPF-færslan sé röng.", "The full SPF chain could not be verified. A resolver error or limitation is not proof that the record is invalid.")
+      detail: a?.requiresSender ? text("Til að meta SPF fyrir tiltekin skilaboð þarf umslagssendanda (MAIL FROM), IP-tölu póstþjónsins og HELO-heiti hans.", "To evaluate SPF for a message, supply the envelope sender (MAIL FROM), sending server IP and HELO hostname.")
+        : incomplete ? text("Ekki náðist að staðfesta alla SPF-keðjuna. Þetta getur stafað af villu eða takmörkun í uppflettingu og sannar ekki að SPF-færslan sé röng.", "The full SPF chain could not be verified. A resolver error or limitation is not proof that the record is invalid.")
         : a?.spfState === "yellow" ? text("Athugasemdir eru við SPF-stillingarnar. Farðu yfir viðurkennda sendendur og lokareglu færslunnar áður en þú breytir henni.", "The SPF configuration has warnings. Review authorized senders and the final policy before changing it.")
         : text("Uppflettingafjöldinn metur SPF-keðjuna. Hann staðfestir ekki að raunverulegar sendingar uppfylli SPF.", "The lookup count assesses the SPF chain. It does not verify SPF for actual messages."),
     },
