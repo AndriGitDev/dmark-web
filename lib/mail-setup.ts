@@ -165,6 +165,7 @@ export function buildMailPlan(result: ScanPayload, locale = "is"): MailPlan {
   const dnsHost = detectDnsHost(result.mail?.ns ?? []);
   const complete = result.source === "live" && !!result.assessment && !result.assessment.incomplete;
   const pct = result.assessment?.pct ?? 100;
+  const localDmarc = result.dmarc.inheritedFrom ? "" : result.dmarc.record;
   const policy = result.dmarc.valid ? result.dmarc.policy : "missing";
   const guideLink = (id: Parameters<typeof guidePath>[1] & string) => ({ label: guideById(locale, id).title, url: guidePath(locale, id) });
   const hostLinks = dnsHost?.help ? [{ label: t(`Adding a record at ${dnsHost.help.label}`, `Að bæta við færslu hjá ${dnsHost.help.label}`), url: dnsHost.help.url }] : [];
@@ -193,13 +194,13 @@ export function buildMailPlan(result: ScanPayload, locale = "is"): MailPlan {
         t("Add (or replace) the two TXT records below. Keep only one SPF record.", "Bættu við (eða skiptu út) TXT-færslunum tveimur hér fyrir neðan. Hafðu aðeins eina SPF-færslu."),
         t("Save, wait a few minutes, then check again here.", "Vistaðu, bíddu í nokkrar mínútur og athugaðu svo aftur hér."),
       ],
-      records: [record(domain, "TXT", "@", "v=spf1 -all"), record(domain, "TXT", "_dmarc", withDmarcPolicy(result.dmarc.record, "reject"))],
+      records: [record(domain, "TXT", "@", "v=spf1 -all"), record(domain, "TXT", "_dmarc", withDmarcPolicy(localDmarc, "reject"))],
       links: [...hostLinks, guideLink("no-email")],
       wait: t(
         "Only do this if nothing sends email as this domain, such as a web shop, invoicing system or newsletter. If something does, tell us and use the full setup instead.",
         "Gerðu þetta aðeins ef ekkert sendir póst í nafni lénsins, t.d. vefverslun, reikningakerfi eða fréttabréf. Ef eitthvað gerir það skaltu fylgja fullri uppsetningu í staðinn.",
       ),
-      replaces: !!result.spf.record || !!result.dmarc.record,
+      replaces: !!result.spf.record || !!localDmarc,
     });
   } else {
     const known = provider === "google" || provider === "microsoft" ? PROVIDERS[provider] : null;
@@ -307,14 +308,14 @@ export function buildMailPlan(result: ScanPayload, locale = "is"): MailPlan {
       ),
       how: [
         t("Open the DNS settings where your domain is managed.", "Opnaðu DNS-stillingarnar þar sem lénið er vistað."),
-        result.dmarc.record
+        localDmarc
           ? t("Replace the existing _dmarc TXT record with the value below.", "Settu gildið hér fyrir neðan í staðinn fyrir núverandi _dmarc TXT-færslu.")
           : t("Add a new TXT record with the values below.", "Bættu við nýrri TXT-færslu með gildunum hér fyrir neðan."),
         t("Save, wait a few minutes, then check again here.", "Vistaðu, bíddu í nokkrar mínútur og athugaðu svo aftur hér."),
       ],
-      records: [record(domain, "TXT", "_dmarc", withDmarcPolicy(result.dmarc.valid ? result.dmarc.record : "", "none"))],
+      records: [record(domain, "TXT", "_dmarc", withDmarcPolicy(result.dmarc.valid ? localDmarc : "", "none"))],
       links: [...hostLinks, guideLink("dmarc")],
-      replaces: !!result.dmarc.record,
+      replaces: !!localDmarc,
     });
 
     const sendersReview = t(
@@ -333,7 +334,7 @@ export function buildMailPlan(result: ScanPayload, locale = "is"): MailPlan {
         t("Change the _dmarc TXT record to the value below.", "Breyttu _dmarc TXT-færslunni í gildið hér fyrir neðan."),
         t("Keep an eye out for a week: if someone says your email landed in spam, go back to p=none and check that sender.", "Fylgstu með í viku: ef einhver segir að póstur frá ykkur hafi lent í ruslpósti skaltu fara aftur í p=none og skoða þann sendanda."),
       ],
-      records: [record(domain, "TXT", "_dmarc", withDmarcPolicy(result.dmarc.record, "quarantine"))],
+      records: [record(domain, "TXT", "_dmarc", withDmarcPolicy(localDmarc, "quarantine"))],
       links: hostLinks,
       wait: sendersReview,
       replaces: true,
@@ -347,7 +348,7 @@ export function buildMailPlan(result: ScanPayload, locale = "is"): MailPlan {
         "Sterkasta stillingin: póstur sem þykist vera frá léninu er stöðvaður og berst aldrei í innhólfið.",
       ),
       how: [t("After a week or two with no problems, change the _dmarc TXT record to the value below.", "Eftir viku eða tvær án vandræða skaltu breyta _dmarc TXT-færslunni í gildið hér fyrir neðan.")],
-      records: [record(domain, "TXT", "_dmarc", withDmarcPolicy(result.dmarc.record, "reject"))],
+      records: [record(domain, "TXT", "_dmarc", withDmarcPolicy(localDmarc, "reject"))],
       links: hostLinks,
       replaces: true,
     });
@@ -361,6 +362,15 @@ export function buildMailPlan(result: ScanPayload, locale = "is"): MailPlan {
     current = true;
     return { ...step, status };
   });
+  if (result.dmarc.inheritedFrom) {
+    for (const step of ordered.filter(step => step.records.some(record => record.host === "_dmarc"))) {
+      step.how.unshift(t(
+        `DMARC is inherited from _dmarc.${result.dmarc.inheritedFrom}. To override it for ${domain}, publish the policy at _dmarc.${domain}.`,
+        `DMARC-stefnan erfist frá _dmarc.${result.dmarc.inheritedFrom}. Til að velja aðra stefnu fyrir ${domain} skaltu birta hana á _dmarc.${domain}.`,
+      ));
+      if (step.id !== "lockdown") step.replaces = false;
+    }
+  }
   const done = ordered.filter((s) => s.status === "done").length;
 
   let verdict: Verdict;

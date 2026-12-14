@@ -6,10 +6,12 @@ export function presentScan(result: ScanPayload, locale: string) {
   const text = (icelandic: string, english: string) => is ? icelandic : english;
   const a = result.assessment;
   const incomplete = !!a?.incomplete;
-  const spfTone = incomplete ? "warning" : !result.spf.valid ? "fail" : a?.spfState === "yellow" || result.spf.lookups >= 8 ? "warning" : "pass";
+  const spfIncomplete = a?.spfIncomplete ?? incomplete;
+  const spfTone = spfIncomplete ? "warning" : !result.spf.valid ? "fail" : a?.spfState === "yellow" || result.spf.lookups >= 8 ? "warning" : "pass";
   const policy = result.dmarc.policy;
+  const policyTag = result.dmarc.policyTag ?? "p";
   const pct = a?.pct ?? 100;
-  const dmarcTone = !result.dmarc.valid || policy === "none" ? "fail" : policy === "reject" && pct === 100 ? "pass" : "warning";
+  const dmarcTone = a?.dmarcIssue ? "warning" : !result.dmarc.valid || policy === "none" ? "fail" : policy === "reject" && pct === 100 ? "pass" : "warning";
   const risk = result.audit?.risk ?? "unknown";
   const riskLabels: Record<string, string> = is
     ? {low: "Lág", medium: "Miðlungs", high: "Há", critical: "Alvarleg", unknown: "Ómetin"}
@@ -32,24 +34,29 @@ export function presentScan(result: ScanPayload, locale: string) {
     spf: {
       tone: spfTone as "pass" | "fail" | "warning",
       headline: a?.requiresSender ? text("SPF-skoðun þarf upplýsingar um sendanda", "SPF check needs sender details")
-        : incomplete ? text("SPF-skoðun er ólokið", "SPF assessment incomplete")
+        : spfIncomplete ? text("SPF-skoðun er ólokið", "SPF assessment incomplete")
         : !result.spf.record ? text("Engin SPF-færsla fannst", "No SPF record found")
         : result.spf.lookups > 10 ? text("SPF fer yfir 10 uppflettinga hámarkið", "SPF exceeds the 10-lookup limit")
         : !result.spf.valid ? text("SPF-færslan þarfnast úrbóta", "SPF configuration needs attention")
         : text(`SPF notar ${result.spf.lookups} af 10 DNS-uppflettingum`, `SPF uses ${result.spf.lookups} of 10 DNS lookups`),
       detail: a?.requiresSender ? text("Til að meta SPF fyrir tiltekin skilaboð þarf umslagssendanda (MAIL FROM), IP-tölu póstþjónsins og HELO-heiti hans.", "To evaluate SPF for a message, supply the envelope sender (MAIL FROM), sending server IP and HELO hostname.")
-        : incomplete ? text("Ekki náðist að staðfesta alla SPF-keðjuna. Þetta getur stafað af villu eða takmörkun í uppflettingu og sannar ekki að SPF-færslan sé röng.", "The full SPF chain could not be verified. A resolver error or limitation is not proof that the record is invalid.")
+        : spfIncomplete ? text("Ekki náðist að staðfesta alla SPF-keðjuna. Þetta getur stafað af villu eða takmörkun í uppflettingu og sannar ekki að SPF-færslan sé röng.", "The full SPF chain could not be verified. A resolver error or limitation is not proof that the record is invalid.")
         : a?.spfState === "yellow" ? text("Athugasemdir eru við SPF-stillingarnar. Farðu yfir viðurkennda sendendur og lokareglu færslunnar áður en þú breytir henni.", "The SPF configuration has warnings. Review authorized senders and the final policy before changing it.")
         : text("Uppflettingafjöldinn metur SPF-keðjuna. Hann staðfestir ekki að raunverulegar sendingar uppfylli SPF.", "The lookup count assesses the SPF chain. It does not verify SPF for actual messages."),
     },
     dmarc: {
       tone: dmarcTone as "pass" | "fail" | "warning",
-      headline: !result.dmarc.record ? text("Engin DMARC-færsla fannst", "No DMARC record found")
+      headline: a?.dmarcIssue === "unavailable" ? text("DMARC-uppfletting tókst ekki", "DMARC lookup unavailable")
+        : a?.dmarcIssue === "conditional" ? text("DMARC-stefnan fer eftir því hvort undirlénið er til", "DMARC policy depends on whether the subdomain exists")
+        : !result.dmarc.record ? text("Engin DMARC-færsla fannst", "No DMARC record found")
         : !result.dmarc.valid ? text("DMARC-færslan inniheldur ekki gilda stefnu", "No valid DMARC policy found")
-        : policy === "none" ? text("p=none — eftirlit án höfnunar", "p=none — monitoring without enforcement")
-        : policy === "quarantine" ? text(`p=quarantine — sóttkví fyrir ${pct}% sendinga sem standast ekki mat`, `p=quarantine — quarantine requested for ${pct}% of failing messages`)
-        : text(`p=reject — höfnun fyrir ${pct}% sendinga sem standast ekki mat`, `p=reject — rejection requested for ${pct}% of failing messages`),
-      detail: a?.dmarcState === "yellow" ? text("Frekari athugasemdir eru við stefnuna, til dæmis hlutvernd eða skýrslugjöf. Farðu yfir alla færsluna hér að neðan.", "The policy has additional warnings, such as partial coverage or reporting. Review the full record below.") : undefined,
+        : policy === "none" ? text(`${policyTag}=none — eftirlit án höfnunar`, `${policyTag}=none — monitoring without enforcement`)
+        : policy === "quarantine" ? text(`${policyTag}=quarantine — sóttkví fyrir ${pct}% sendinga sem standast ekki mat`, `${policyTag}=quarantine — quarantine requested for ${pct}% of failing messages`)
+        : text(`${policyTag}=reject — höfnun fyrir ${pct}% sendinga sem standast ekki mat`, `${policyTag}=reject — rejection requested for ${pct}% of failing messages`),
+      detail: result.dmarc.inheritedFrom ? text(`Stefnan erfist frá _dmarc.${result.dmarc.inheritedFrom}.`, `Policy inherited from _dmarc.${result.dmarc.inheritedFrom}.`)
+        : a?.dmarcIssue === "unavailable" ? text("Reyndu aftur áður en þú breytir DNS.", "Retry the lookup before changing DNS.")
+        : !result.dmarc.record && result.dmarc.checkedNames?.length ? text(`Athuguð heiti: ${result.dmarc.checkedNames.join(", ")}.`, `Checked ${result.dmarc.checkedNames.join(", ")}.`)
+        : result.dmarc.record && a?.dmarcState === "yellow" ? text("Frekari athugasemdir eru við stefnuna, til dæmis hlutvernd eða skýrslugjöf. Farðu yfir alla færsluna hér að neðan.", "The policy has additional warnings, such as partial coverage or reporting. Review the full record below.") : undefined,
     },
     dkim: a?.dkimState === "green" ? text("DKIM-lykill fannst undir algengum selector.", "A DKIM key was found under a common selector.") : text("Enginn virkur DKIM-lykill var staðfestur undir þeim selectors sem voru skoðaðir. Póstþjónustan gæti notað annan selector.", "No active DKIM key was confirmed under the selectors checked. Your provider may use a different selector."),
     summary: incomplete ? text("Ljúktu skoðuninni áður en þú breytir DNS.", "Complete the evidence before changing DNS.") : text("Yfirfarðu niðurstöðurnar áður en þú breytir vörninni.", "Review the evidence before changing enforcement."),
