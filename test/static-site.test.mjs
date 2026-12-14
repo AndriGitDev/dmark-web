@@ -28,6 +28,44 @@ test('live ratings reflect records, not domain-name substrings',()=>{
  data.emailSecurity.dmarc.tags={p:'reject',pct:25};result=live.mapLookupResponse(data,'example.com',20);
  assert.notEqual(result.status,'PASS');
 });
+test('grades inherited sp and preserves exact-name p in both languages',()=>{
+ const data=fixture();
+ data.query='mail.example.com';
+ const dmarc=data.emailSecurity.dmarc;
+ dmarc.tags.sp='none';
+ assert.equal(live.mapLookupResponse(data,data.query,20).audit.grade,'A');
+ dmarc.inheritedFrom='example.com';
+ const present=loadTSModule('lib/scan-presentation.ts').presentScan;
+ const inherited=live.mapLookupResponse(data,data.query,20);
+ assert.equal(inherited.audit.grade,'F');
+ for(const locale of ['is','en']){
+  assert.match(present(inherited,locale).dmarc.headline,/sp=none/);
+  assert.match(present(inherited,locale).dmarc.detail,/_dmarc.example.com/);
+ }
+ delete dmarc.tags.sp;
+ assert.equal(live.mapLookupResponse(data,data.query,20).dmarc.policy,'reject');
+ dmarc.tags.np='none';
+ assert.equal(live.mapLookupResponse(data,data.query,20).audit.grade,'—');
+});
+test('DMARC DNS errors leave SPF intact and suppress the grade, while confirmed absence fails',()=>{
+ const data=fixture();
+ data.emailSecurity.dmarc={record:null,tags:null,state:'yellow',reason:'DNS lookup unavailable',unavailable:true};
+ const result=live.mapLookupResponse(data,data.query,20);
+ assert.equal(result.audit.grade,'—');
+ assert.equal(result.spoofable,null);
+ assert.equal(scan.buildDmarcFinding(result).tone,'warning');
+ assert.equal(scan.buildSpfFinding(result).tone,'pass');
+ const present=loadTSModule('lib/scan-presentation.ts').presentScan;
+ for(const locale of ['is','en']){
+  assert.equal(present(result,locale).dmarc.tone,'warning');
+  assert.equal(present(result,locale).spf.tone,'pass');
+ }
+ delete data.emailSecurity.dmarc.unavailable;
+ data.emailSecurity.dmarc.checkedNames=['_dmarc.example.com','_dmarc.com'];
+ const missing=live.mapLookupResponse(data,data.query,20);
+ assert.equal(missing.audit.grade,'F');
+ assert.match(present(missing,'en').dmarc.detail,/_dmarc.example.com, _dmarc.com/);
+});
 test('incomplete evidence suppresses the rating and avoids policy weakening advice',()=>{
  const data=fixture();data.emailSecurity.spf.chain=[{error:'blocked (private/reserved)'}];
  const result=live.mapLookupResponse(data,'example.com',20);

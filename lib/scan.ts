@@ -21,6 +21,8 @@ export type ScanPayload = {
   audit?: AuditPayload;
   assessment?: {
     incomplete: boolean;
+    spfIncomplete?: boolean;
+    dmarcIssue?: "unavailable" | "conditional";
     requiresSender?: boolean;
     spfState?: "red" | "yellow" | "green";
     dmarcState?: "red" | "yellow" | "green";
@@ -37,11 +39,14 @@ export type ScanPayload = {
     record: string;
   };
   dmarc: {
+    inheritedFrom?: string;
+    policyTag?: "p" | "sp";
+    checkedNames?: string[];
     valid: boolean;
     policy: "none" | "quarantine" | "reject" | string;
     record: string;
   };
-  spoofable: boolean;
+  spoofable: boolean | null;
   authentication?: AuthenticationRecords;
   /** Public mail and name servers, used only to tailor setup instructions. */
   mail?: MailRouting;
@@ -91,10 +96,11 @@ export type SpfFinding = {
 export function buildSpfFinding(result: ScanPayload): SpfFinding {
   const lookups = result.spf.lookups;
   if (result.assessment) {
-    const tone = result.assessment.incomplete ? "warning" : !result.spf.valid ? "fail" : /~all/i.test(result.spf.record) || lookups >= 8 ? "warning" : "pass";
+    const incomplete = result.assessment.spfIncomplete ?? result.assessment.incomplete;
+    const tone = incomplete ? "warning" : !result.spf.valid ? "fail" : /~all/i.test(result.spf.record) || lookups >= 8 ? "warning" : "pass";
     return {tone, statusLabel: tone === "pass" ? "PASS" : tone === "fail" ? "FAIL" : "PRESSURE",
-      headline: result.assessment.incomplete ? "SPF assessment incomplete" : result.assessment.spfReason,
-      detail: result.assessment.incomplete ? result.assessment.warnings.join(" ") || "The lookup service could not resolve the full SPF chain." : `Observed lookup count: ${lookups}/10. This does not verify sender alignment.`};
+      headline: incomplete ? "SPF assessment incomplete" : result.assessment.spfReason,
+      detail: incomplete ? result.assessment.warnings.join(" ") || "The lookup service could not resolve the full SPF chain." : `Observed lookup count: ${lookups}/10. This does not verify sender alignment.`};
   }
 
   if (!result.spf.valid) {
@@ -137,7 +143,7 @@ export function buildSpfFinding(result: ScanPayload): SpfFinding {
 
 export function buildDmarcFinding(result: ScanPayload): DmarcFinding {
   if (result.assessment) {
-    const tone = !result.dmarc.valid || result.dmarc.policy === "none" ? "fail" : result.dmarc.policy === "reject" && result.assessment.pct === 100 ? "pass" : "warning";
+    const tone = result.assessment.dmarcIssue ? "warning" : !result.dmarc.valid || result.dmarc.policy === "none" ? "fail" : result.dmarc.policy === "reject" && result.assessment.pct === 100 ? "pass" : "warning";
     return {tone, statusLabel: tone === "pass" ? "PASS" : tone === "fail" ? "FAIL" : "PARTIAL", headline: result.assessment.dmarcReason};
   }
   if (!result.dmarc.valid || result.dmarc.policy === "none") {

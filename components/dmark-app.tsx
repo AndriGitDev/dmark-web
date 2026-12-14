@@ -572,6 +572,12 @@ export function DmarkApp({ reference }: { reference: ReactNode }) {
                   <h2>{t("checking_records")}</h2>
                   <p>{t("checking_note")}</p>
                 </div>
+              ) : result?.assessment?.dmarcIssue ? (
+                <div className="no-check-panel">
+                  <h2>{presentScan(result, locale).dmarc.headline}</h2>
+                  <p>{presentScan(result, locale).dmarc.detail}</p>
+                  <button className="app-button" disabled={!!busy} onClick={() => void scan()}>{t("check_domain")}</button>
+                </div>
               ) : result ? (
                 <FixPlan
                   result={result}
@@ -705,7 +711,7 @@ function RecordsView({ result }: { result: ScanPayload }) {
       <article className="record-panel">
         <h2>DMARC</h2>
         <p>{view.dmarc.headline}</p>
-        <pre>{result.dmarc.record || t("no_record")}</pre>
+        {(result.dmarc.record || !result.assessment?.dmarcIssue) && <pre>{result.dmarc.record || t("no_record")}</pre>}
         <small>{view.dmarc.detail || t("record_note")}</small>
       </article>
       <article className="record-panel">
