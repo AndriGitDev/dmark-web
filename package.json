@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --webpack",
-    "build": "next build --webpack",
+    "build": "next build --webpack && node scripts/check-server-errors.mjs dmark.is",
     "test": "node --test",
     "lint": "eslint .",
     "test:browser": "node scripts/verify-workspace.mjs",
