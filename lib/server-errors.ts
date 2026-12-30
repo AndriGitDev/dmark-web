@@ -193,11 +193,19 @@ async function routeName(raw: string, job: boolean) {
 }
 
 function destination() {
-  const ip = process.env.BUGSINK_TAILSCALE_IP ?? "";
-  const dsn = /^https:\/\/([a-f0-9]{32})@([a-z0-9-]+\.[a-z0-9-]+\.ts\.net)\/([1-9]\d{0,9})$/.exec(process.env.BUGSINK_DSN ?? "");
+  // Pin both the certificate name and the address. Containers need no mesh DNS.
+  const [hostname, ip = "", ...extra] = (process.env.BUGSINK_NETBIRD_TARGET ?? "").split("@");
+  const dsn = /^https:\/\/([a-f0-9]{32})@(errors\.m\.[a-z0-9.-]{3,244})\/([1-9]\d{0,9})$/.exec(process.env.BUGSINK_DSN ?? "");
+  if (!dsn || !hostname || hostname !== dsn[2] || extra.length) return;
+  const labels = hostname.split(".");
+  if (
+    labels.length < 4 ||
+    !labels.every((label) => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label)) ||
+    !/^[a-z]{2,63}$/.test(labels.at(-1) ?? "")
+  ) return;
   const [first, second = 0] = ip.split(".").map(Number);
-  if (!dsn || !isIPv4(ip) || first !== 100 || second < 64 || second > 127) return;
-  return { ip, key: dsn[1], hostname: dsn[2] ?? "", project: dsn[3] };
+  if (!isIPv4(ip) || first !== 100 || second < 64 || second > 127) return;
+  return { ip, hostname, key: dsn[1], project: dsn[3] };
 }
 
 let pending = 0;
