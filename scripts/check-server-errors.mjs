@@ -25,7 +25,7 @@ assert.ok(count > 0, "Missing server maps");
 for (const file of fs.readdirSync(".next/static", { recursive: true })) {
   assert.ok(!file.endsWith(".map"), "Public source map");
   if (file.endsWith(".js")) {
-    assert.doesNotMatch(fs.readFileSync(join(".next/static", file), "utf8"), /BUGSINK_DSN|X-Sentry-Auth|BUGSINK_TAILSCALE_IP/);
+    assert.doesNotMatch(fs.readFileSync(join(".next/static", file), "utf8"), /BUGSINK_DSN|X-Sentry-Auth|BUGSINK_NETBIRD_TARGET/);
   }
 }
 
@@ -36,8 +36,8 @@ Object.assign(process.env, {
   COOLIFY_BRANCH: "main",
   COOLIFY_ENVIRONMENT_NAME: "production",
   COOLIFY_FQDN: host,
-  BUGSINK_DSN: `https://${"a".repeat(32)}@tracker.example.ts.net/42`,
-  BUGSINK_TAILSCALE_IP: "100.100.10.11",
+  BUGSINK_DSN: `https://${"a".repeat(32)}@errors.m.example.test/42`,
+  BUGSINK_NETBIRD_TARGET: "errors.m.example.test@100.100.10.11",
   SOURCE_COMMIT: "b".repeat(40),
 });
 const events = [];
@@ -66,7 +66,7 @@ for (const [key, value] of Object.entries({
   COOLIFY_FQDN: "preview.example",
   COOLIFY_BRANCH: "pr-1",
   COOLIFY_ENVIRONMENT_NAME: "preview",
-  BUGSINK_TAILSCALE_IP: "192.0.2.1",
+  BUGSINK_NETBIRD_TARGET: "errors.m.example.test@192.0.2.1",
   BUGSINK_DSN: "disabled",
   SOURCE_COMMIT: "invalid",
 })) {
@@ -75,6 +75,10 @@ for (const [key, value] of Object.entries({
   await probe("<delivery check>");
   process.env[key] = before;
 }
+const pinned = process.env.BUGSINK_NETBIRD_TARGET;
+process.env.BUGSINK_NETBIRD_TARGET = "errors.m.other.test@100.100.10.11";
+await probe("<delivery check>");
+process.env.BUGSINK_NETBIRD_TARGET = pinned;
 assert.equal(events.length, 0, "Reporting must stay disabled outside the production binding");
 await probe("<delivery check>");
 await probe("<delivery check>");
@@ -85,8 +89,9 @@ assert.ok(template, "Missing application route manifest");
 await probe(template);
 assert.equal(events.length, 4);
 const parsed = events.map(({ options, body }) => {
-  assert.equal(options.hostname, process.env.BUGSINK_TAILSCALE_IP);
-  assert.equal(options.servername, "tracker.example.ts.net");
+  assert.equal(options.hostname, "100.100.10.11");
+  assert.equal(options.rejectUnauthorized, true);
+  assert.equal(options.servername, "errors.m.example.test");
   assert.equal(options.headers.Host, options.servername);
   assert.equal(options.path, "/api/42/envelope/");
   assert.doesNotMatch(body, /private-canary|node_modules|file:\/\/|\bwebpack:|\/home\/|Authorization|Bearer|X-Sentry-Auth/);
