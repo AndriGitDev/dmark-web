@@ -60,6 +60,10 @@ Every setting is optional. The app runs with none of them.
 | Variable | Purpose |
 | --- | --- |
 | `KASTRO_LOOKUP_TOKEN` | Gives this deployment its own Fetch rate-limit bucket. It must match a token configured on Fetch. |
+| `DMARK_SCAN_GLOBAL_PER_MINUTE` | Server-wide limit for valid scans per minute (default `90`, kept below Fetch's 120/min default bucket). |
+| `DMARK_SCAN_CLIENT_PER_MINUTE` | Per-client limit for scan requests per minute (default `12`). |
+| `DMARK_FLATTEN_GLOBAL_PER_MINUTE` | Server-wide limit for SPF flatten requests per minute (default `40`). |
+| `DMARK_FLATTEN_CLIENT_PER_MINUTE` | Per-client limit for SPF flatten requests per minute (default `8`). |
 | `DMARK_ANALYTICS_PROVIDER` | `plausible`, `umami` or `posthog`. Analytics stay off unless this and the next two are valid. |
 | `DMARK_ANALYTICS_DOMAIN` | The site domain reported to the analytics provider. |
 | `DMARK_ANALYTICS_SCRIPT_URL` | HTTPS URL of the provider script. Only known provider paths are accepted. |

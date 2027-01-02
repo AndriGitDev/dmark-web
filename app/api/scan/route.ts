@@ -2,11 +2,19 @@ import { validateScannableDomain } from "@/lib/scan";
 import { mapLookupResponse } from "@/lib/live-scan";
 import { validSelector } from "@/lib/authentication-records";
 import { checkAuthenticationRecords } from "@/lib/dns-records";
+import { clientAddress, getRateLimiter, positiveIntFromEnv } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 const upstreamUrl = "https://lookup.kastro.is/api/lookup";
+// Leave headroom in Fetch's 1,200/min token bucket (and its 120/min shared default).
+const scanGlobal = getRateLimiter("dmark-scan-global", {
+  limit: positiveIntFromEnv("DMARK_SCAN_GLOBAL_PER_MINUTE", 90), windowMs: 60_000, maxKeys: 1,
+});
+const scanPerClient = getRateLimiter("dmark-scan-client", {
+  limit: positiveIntFromEnv("DMARK_SCAN_CLIENT_PER_MINUTE", 12), windowMs: 60_000,
+});
 
 async function boundedText(body: ReadableStream<Uint8Array> | null, limit: number) {
   if (!body) throw new Error("Missing body");
@@ -38,6 +46,8 @@ export async function POST(request: Request) {
       if (new URL(origin).host !== incomingHost) return reply({code: "INVALID_REQUEST"}, 403);
     } catch { return reply({code: "INVALID_REQUEST"}, 403); }
   }
+  const clientLimit = scanPerClient.consume(clientAddress(request));
+  if (!clientLimit.allowed) return reply({code: "RATE_LIMITED"}, 429, {"Retry-After": String(clientLimit.retryAfterSeconds)});
   let domain: string;
   let selector = "";
   try {
@@ -52,6 +62,8 @@ export async function POST(request: Request) {
       if (selector && !validSelector(selector)) return reply({code: "INVALID_SELECTOR"}, 400);
     }
   } catch { return reply({code: "INVALID_REQUEST"}, 400); }
+  const globalLimit = scanGlobal.consume("scan");
+  if (!globalLimit.allowed) return reply({code: "RATE_LIMITED"}, 429, {"Retry-After": String(globalLimit.retryAfterSeconds)});
   const started = Date.now();
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 45_000);

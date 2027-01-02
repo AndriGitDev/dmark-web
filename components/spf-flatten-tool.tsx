@@ -40,6 +40,10 @@ const explanations: Record<string, [string, string]> = {
     "DNS could not be resolved completely. Try again; no partial record has been generated.",
     "Ekki tókst að leysa allar DNS færslur. Reyndu aftur; engin ófullnægjandi færsla var búin til.",
   ],
+  RATE_LIMITED: [
+    "Too many SPF flatten requests right now. Wait a minute and try again.",
+    "Of margar beiðnir um að fletta SPF færslum núna. Bíddu í mínútu og reyndu aftur.",
+  ],
 };
 export function SpfFlattenTool({
   domain,

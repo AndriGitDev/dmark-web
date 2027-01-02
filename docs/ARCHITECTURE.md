@@ -14,7 +14,9 @@ All dmark scans reach Fetch from the dmark server, so they share one Fetch rate-
 
 The scanner accepts one optional DKIM selector and performs bounded Node.js DNS TXT resolution for that selector and for `default._bimi`. DNS timeouts are shown as unknown, distinct from a missing record. These observations do not alter the SPF/DMARC grade and do not fetch remote logos, certificates or arbitrary URLs. They check basic publication only, not cryptographic or full standards validity.
 
-Public scan traffic still needs a shared deployment-level rate limiter for substantial use. The lookups are bounded per request and do not forward caller IP headers.
+Both public routes use a fixed one-minute window in the Node.js process: a server-wide limit protects the shared upstream quota and resolver, and a per-client limit stops one caller consuming the server-wide allowance. The defaults are 90 scans and 40 flatten requests per minute globally, with 12 scans and 8 flatten requests per client. The `DMARK_*_PER_MINUTE` settings in the README override them. Exceeding a limit returns `429` with `{"code":"RATE_LIMITED"}` and `Retry-After`.
+
+The per-client key is Cloudflare's `CF-Connecting-IP` header when present, otherwise the last `X-Forwarded-For` entry appended by the proxy. A direct-to-origin caller can vary that header, so the server-wide limit is the backstop. Limits are per app instance and in-memory; if the app is scaled to several instances or needs stronger edge protection, add a shared limiter or Cloudflare rate-limiting rule as well. The lookups remain bounded per request and do not forward caller IP headers upstream.
 
 ## Rating scope
 

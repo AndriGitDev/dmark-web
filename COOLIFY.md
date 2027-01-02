@@ -28,6 +28,8 @@ All settings are optional and listed in the [README](README.md#configuration). N
 
 `KASTRO_LOOKUP_TOKEN` gives scans their own [Fetch](https://fetch.garmur.is) rate-limit bucket. It must match one of Fetch's `LOOKUP_SERVICE_TOKENS`. Generate it with `openssl rand -hex 32` and set it on both apps.
 
+The scan and flatten routes also enforce per-client and server-wide limits in the app process (see the README settings). Keep the global scan limit below the Fetch bucket available to this deployment. If traffic justifies higher limits, raise them together with the upstream bucket and add a Cloudflare rate-limiting rule for edge protection.
+
 Page-view analytics are disabled in production.
 
 dmark has no accounts. `DMARK_ACCOUNT_API_URL` and `DMARK_FRONTEND_ORIGIN` are no longer read and can be removed from older deployments.

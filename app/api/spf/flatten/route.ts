@@ -1,14 +1,22 @@
 import { validateScannableDomain } from "@/lib/scan";
 import { FlattenError } from "@/lib/spf-flatten";
 import { generateFlattenedSpf } from "@/lib/spf-flatten-dns";
+import { clientAddress, getRateLimiter, positiveIntFromEnv } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
-function reply(body: unknown, status = 200) {
+// Each request can perform up to 40 TXT lookups for 12 seconds.
+const flattenGlobal = getRateLimiter("dmark-flatten-global", {
+  limit: positiveIntFromEnv("DMARK_FLATTEN_GLOBAL_PER_MINUTE", 40), windowMs: 60_000, maxKeys: 1,
+});
+const flattenPerClient = getRateLimiter("dmark-flatten-client", {
+  limit: positiveIntFromEnv("DMARK_FLATTEN_CLIENT_PER_MINUTE", 8), windowMs: 60_000,
+});
+function reply(body: unknown, status = 200, headers: Record<string, string> = {}) {
   return Response.json(body, {
     status,
-    headers: { "Cache-Control": "no-store" },
+    headers: { "Cache-Control": "no-store", ...headers },
   });
 }
 export async function POST(request: Request) {
@@ -23,6 +31,11 @@ export async function POST(request: Request) {
   } catch {
     return reply({ code: "INVALID_REQUEST" }, 403);
   }
+  const clientLimit = flattenPerClient.consume(clientAddress(request));
+  if (!clientLimit.allowed)
+    return reply({ code: "RATE_LIMITED" }, 429, {
+      "Retry-After": String(clientLimit.retryAfterSeconds),
+    });
   let domain: string;
   try {
     if (!request.body) return reply({ code: "INVALID_REQUEST" }, 400);
@@ -52,6 +65,11 @@ export async function POST(request: Request) {
   } catch {
     return reply({ code: "INVALID_REQUEST" }, 400);
   }
+  const globalLimit = flattenGlobal.consume("flatten");
+  if (!globalLimit.allowed)
+    return reply({ code: "RATE_LIMITED" }, 429, {
+      "Retry-After": String(globalLimit.retryAfterSeconds),
+    });
   try {
     return reply(await generateFlattenedSpf(domain));
   } catch (error) {

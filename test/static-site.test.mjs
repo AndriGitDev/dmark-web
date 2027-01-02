@@ -6,6 +6,7 @@ import {loadTSModule, root} from './load-ts.mjs';
 
 const scan = loadTSModule('lib/scan.ts');
 const live = loadTSModule('lib/live-scan.ts');
+const rateLimit = loadTSModule('lib/rate-limit.ts');
 function fixture() {
  return {type:'domain', query:'example.com', emailSecurity:{
   spf:{record:'v=spf1 -all',lookupCount:0,chain:[],permErrors:[],warnings:[],state:'green',reason:'Hardfail'},
@@ -87,7 +88,7 @@ test('validates domains and keeps domain names out of analytics',()=>{
  const events=loadTSModule('lib/privacy-events.ts');
  assert.deepEqual({...events.sanitizePrivacyEventProperties({source:'live_scanner',domain:'private.example'})},{source:'live_scanner'});
 });
-function route(fetch, checkAuthenticationRecords = async()=>({bimi:{name:'default._bimi.example.com',state:'missing',record:''}})) {return loadTSModule('app/api/scan/route.ts', {'@/lib/scan':scan,'@/lib/live-scan':live,'@/lib/authentication-records':loadTSModule('lib/authentication-records.ts'),'@/lib/dns-records':{checkAuthenticationRecords},fetch});}
+function route(fetch, checkAuthenticationRecords = async()=>({bimi:{name:'default._bimi.example.com',state:'missing',record:''}})) {return loadTSModule('app/api/scan/route.ts', {'@/lib/scan':scan,'@/lib/live-scan':live,'@/lib/authentication-records':loadTSModule('lib/authentication-records.ts'),'@/lib/dns-records':{checkAuthenticationRecords},'@/lib/rate-limit':rateLimit,fetch});}
 const request=(domain='example.com',origin='https://dmark.is')=>new Request('https://dmark.is/api/scan/',{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify({domain})});
 test('route forwards only a validated domain to the fixed upstream and filters unrelated data',async()=>{
  let called=false;

@@ -153,6 +153,7 @@ test("flatten route rejects invalid bodies and foreign origins before DNS work a
   const route = loadTSModule("app/api/spf/flatten/route.ts", {
     "@/lib/scan": scan,
     "@/lib/spf-flatten": flatten,
+    "@/lib/rate-limit": loadTSModule("lib/rate-limit.ts"),
     "@/lib/spf-flatten-dns": {
       generateFlattenedSpf: async (domain) => {
         called++;
